@@ -1796,8 +1796,8 @@
 .ref-nrg .ref-mask2.b{left:78%;top:66%;width:18%;height:28%}
 .id-card.ref-nrg .ref-photo{left:6.5%;top:33.4%;width:17.3%;height:40.2%}
 /* huruf kartu identitas lebih besar & jelas (otomatis menyusut bila terlalu panjang) */
-.id-card.ref-nisn .ref-data{width:64%;top:50%;font-size:8pt}
-.id-card.ref-nisn .ref-data>div{grid-template-columns:20mm 2mm 1fr;font-size:8pt;line-height:1.28}
+.id-card.ref-nisn .ref-data{width:67%;top:49.6%;font-size:8pt}
+.id-card.ref-nisn .ref-data>div{grid-template-columns:24mm 2mm 1fr;font-size:8pt;line-height:1.2}
 .id-card.ref-nuptk .ref-data{width:58%;top:46%}
 .id-card.ref-nuptk .ref-data>div{grid-template-columns:22mm 2mm 1fr;font-size:8.2pt;line-height:1.3}
 .id-card.ref-nuptk .ref-data>div:nth-child(n+4){width:87%}
@@ -8093,12 +8093,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 { k: 'nama', l: 'Nama', c: 6 },
                 { k: 'gender', l: 'Jenis Kelamin', t: 'gender', c: 6 },
                 { k: 'tempat', l: 'Tempat Lahir', c: 6 },
-                { k: 'tanggal', l: 'Tanggal Lahir', t: 'date', c: 6 }
+                { k: 'tanggal', l: 'Tanggal Lahir', t: 'date', c: 6 },
+                { k: 'ibu', l: 'Nama Ibu Kandung', ph: 'Nama lengkap ibu kandung', c: 12 }
             ],
             req: ['nisn', 'nama'],
-            tpl: [['NISN', 'nisn'], ['Nama', 'nama'], ['Tempat Lahir', 'tempat'], ['Tanggal Lahir', 'tanggal'], ['Jenis Kelamin', 'gender']],
-            alias: { nisn: ['NISN'], nama: ['Nama', 'Nama Lengkap', 'Nama Siswa', 'Nama Peserta'], tempat: ['Tempat Lahir', 'Tempat'], tanggal: ['Tanggal Lahir', 'Tgl Lahir'], gender: ['Jenis Kelamin', 'JK', 'L/P'] },
-            cols: [['nisn', 'NISN'], ['nama', 'Nama'], ['ttl', 'Tempat, Tgl Lahir']]
+            tpl: [['NISN', 'nisn'], ['Nama', 'nama'], ['Tempat Lahir', 'tempat'], ['Tanggal Lahir', 'tanggal'], ['Jenis Kelamin', 'gender'], ['Nama Ibu Kandung', 'ibu']],
+            alias: { nisn: ['NISN'], nama: ['Nama', 'Nama Lengkap', 'Nama Siswa', 'Nama Peserta'], tempat: ['Tempat Lahir', 'Tempat'], tanggal: ['Tanggal Lahir', 'Tgl Lahir'], gender: ['Jenis Kelamin', 'JK', 'L/P'], ibu: ['Nama Ibu Kandung', 'Nama Ibu', 'Ibu Kandung', 'Nama Ibu Kandung Siswa', 'Ibu'] },
+            cols: [['nisn', 'NISN'], ['nama', 'Nama'], ['ttl', 'Tempat, Tgl Lahir'], ['ibu', 'Nama Ibu Kandung']]
         },
         nuptk: {
             label: 'NUPTK', name: 'Kartu NUPTK', icon: 'fa-chalkboard-user', key: 'kdNuptk', idKey: 'nuptk',
@@ -8243,7 +8244,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* Isi barcode = seluruh data yang tertera pada kartu (terbaca di pemindai QR mana pun) */
     function qrPayload(t, r) {
         var d = fmtDateShort(r.tanggal), L = [];
-        if (t === 'nisn') L = [['NISN', r.nisn], ['Nama', r.nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', d], ['Jenis Kelamin', r.gender]];
+        if (t === 'nisn') L = [['NISN', r.nisn], ['Nama', r.nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', d], ['Jenis Kelamin', r.gender], ['Nama Ibu Kandung', r.ibu]];
         else if (t === 'nuptk') L = [['NUPTK', r.nuptk], ['Nama', r.nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', d], ['JK', r.gender]];
         else L = [['NRG', r.nrg], ['Nama', r.nama], ['NUPTK', r.nuptk], ['No Peserta', r.peserta], ['Tahun Sertifikasi', r.tahun], ['Bidang Studi', r.bidang]];
         return L.filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; }).join('\n');
@@ -8258,7 +8259,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var photo = s.mode === 'photo';
             return card('ref-nisn', photo ? 'kd-bg-nisn-photo' : 'kd-bg-nisn-qr', acc,
                 (photo ? photoBox(r.photo) : qrImg('nisn', r)) +
-                dataBlock([['NISN', r.nisn], ['Nama', nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', date], ['Jenis Kelamin', r.gender]]));
+                dataBlock([['NISN', r.nisn], ['Nama', nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', date], ['Jenis Kelamin', r.gender], ['Nama Ibu Kandung', r.ibu]]));
         }
         if (t === 'nuptk') {
             return card('ref-nuptk', 'kd-bg-nuptk-front', acc,
