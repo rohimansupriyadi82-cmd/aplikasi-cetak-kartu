@@ -1720,7 +1720,8 @@
 
 .id-card.ref-card{width:85.6mm;height:54mm;border:0!important;border-radius:1.2mm!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;color:#171717!important}
 .id-card.ref-card:before,.id-card.ref-card .id-emblem,.id-card.ref-card .id-head{display:none!important}
-.id-card.ref-card .id-color-band{height:2.8mm;background:var(--id-accent)!important;opacity:.98}
+.id-card.ref-card .id-color-band{height:2.8mm;background:var(--id-accent)!important;opacity:.98;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.id-card.ref-card .kd-printed{font:600 4.6pt/1 Arial,sans-serif;color:#fff;letter-spacing:.2px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ref-card .ref-photo{position:absolute;object-fit:cover;z-index:2;border:0}
 .ref-card .ref-photo.blank{background:transparent}
 .ref-card .ref-qr{position:absolute;object-fit:contain;background:white;padding:.3mm;z-index:3}
@@ -1816,7 +1817,7 @@
   body.kd-printing{background:#fff!important;margin:0!important;padding:0!important;overflow:visible!important}
   body.kd-printing>*:not(#kd-print-root){display:none!important}
   body.kd-printing #kd-print-root{display:block!important;position:static!important;left:auto!important;width:auto!important}
-  #kd-print-root .kd-sheet{page:kdsheet;display:grid;grid-template-columns:repeat(2,85.6mm);justify-content:center;column-gap:4mm;row-gap:1.5mm;break-after:page;page-break-after:always}
+  #kd-print-root .kd-sheet{page:kdsheet;display:grid;grid-template-columns:repeat(2,85.6mm);justify-content:center;column-gap:.6mm;row-gap:1.5mm;break-after:page;page-break-after:always}
   #kd-print-root .kd-sheet:last-child{break-after:auto;page-break-after:auto}
   #kd-print-root .id-card.ref-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #kd-print-root .id-card.ref-card::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border:.1mm solid #b5bcc7;border-radius:1.2mm;pointer-events:none;z-index:20}
@@ -8252,7 +8253,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function qrImg(t, r) { return '<img class="ref-qr" alt="QR" src="' + qrSvg(qrPayload(t, r)) + '">'; }
     function photoBox(p) { return p ? '<img class="ref-photo" alt="" src="' + p + '">' : '<div class="ref-photo blank"></div>'; }
     function dataBlock(rows) { return '<div class="ref-data">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>:</b><strong>' + esc(r[1]) + '</strong></div>'; }).join('') + '</div>'; }
-    function card(cls, bg, acc, inner) { return '<div class="id-card ref-card ' + cls + ' ' + bg + '" style="--id-accent:' + acc + '"><div class="ref-mask"></div>' + inner + '<div class="id-color-band"></div></div>'; }
+    function schoolName() {
+        var n = '';
+        try { if (typeof dbSekolah !== 'undefined' && dbSekolah && dbSekolah.nama) n = dbSekolah.nama; } catch (e) { }
+        if (!n) { try { var o = JSON.parse(localStorage.getItem('dbSekolah') || '{}'); n = (o && o.nama) || ''; } catch (e) { } }
+        return String(n || '').trim();
+    }
+    function printedBy() { var n = schoolName(); return n ? '<span class="kd-printed">Dicetak oleh : ' + esc(n) + '</span>' : ''; }
+    function card(cls, bg, acc, inner) { return '<div class="id-card ref-card ' + cls + ' ' + bg + '" style="--id-accent:' + acc + '"><div class="ref-mask"></div>' + inner + '<div class="id-color-band">' + printedBy() + '</div></div>'; }
     function front(t, s, r) {
         var acc = accent(s), nama = r.nama || '', date = fmtDate(r.tanggal);
         if (t === 'nisn') {
@@ -8612,23 +8620,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     var wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
                     var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true });
                     if (!rows.length) { note('File Excel tidak berisi data', 'Isi baris data setelah judul kolom.', 'warning'); return; }
-                    var add = 0, upd = 0, skip = 0;
+                    var add = 0, upd = 0, skip = 0, withIbu = 0, firstId = null;
                     rows.forEach(function (row) {
                         var norm = {}; Object.keys(row).forEach(function (k) { norm[nk(k)] = row[k]; });
                         var rec = {};
                         T.fields.forEach(function (f) {
                             var al = T.alias[f.k] || [f.l], val = '';
                             for (var i = 0; i < al.length; i++) { var x = norm[nk(al[i])]; if (x !== undefined && x !== '') { val = x; break; } }
+                            if (val === '' && f.k === 'ibu') { /* toleran: judul kolom apa pun yang memuat kata "ibu" */
+                                Object.keys(norm).forEach(function (hk) { if (val === '' && /ibu/.test(hk) && norm[hk] !== undefined && norm[hk] !== '') val = norm[hk]; });
+                            }
                             rec[f.k] = f.t === 'date' ? parseDate(val) : f.t === 'gender' ? normGender(val) : cellStr(val);
                         });
                         if (!rec.nama && !rec[T.idKey]) { skip++; return; }
                         var ex = rec[T.idKey] ? s.list.filter(function (r) { return r[T.idKey] === rec[T.idKey]; })[0] : null;
-                        if (ex) { Object.keys(rec).forEach(function (k) { if (rec[k] !== '') ex[k] = rec[k]; }); upd++; }
-                        else { rec.id = uid(); rec.photo = ''; s.list.push(rec); add++; }
+                        if (rec.ibu) withIbu++;
+                        if (ex) { Object.keys(rec).forEach(function (k) { if (rec[k] !== '') ex[k] = rec[k]; }); upd++; if (!firstId) firstId = ex.id; }
+                        else { rec.id = uid(); rec.photo = ''; s.list.push(rec); add++; if (!firstId) firstId = rec.id; }
                     });
+                    if (firstId) s.active = firstId;
                     if (!s.active && s.list.length) s.active = s.list[0].id;
+                    clearForm(t); /* agar pratinjau memakai data hasil impor, bukan isi formulir lama */
                     save(t); renderList(t); renderPreview(t);
-                    note('Impor selesai', add + ' biodata baru, ' + upd + ' diperbarui' + (skip ? ', ' + skip + ' baris kosong dilewati' : '') + '.', 'success');
+                    var infoIbu = (t === 'nisn') ? (' Nama Ibu Kandung terbaca pada ' + withIbu + ' baris' + (withIbu === 0 ? ' (periksa judul kolom "Nama Ibu Kandung" pada file Excel).' : '.')) : '';
+                    note('Impor selesai', add + ' biodata baru, ' + upd + ' diperbarui' + (skip ? ', ' + skip + ' baris kosong dilewati' : '') + '.' + infoIbu, (t === 'nisn' && withIbu === 0) ? 'warning' : 'success');
                 } catch (err) { console.error(err); note('Gagal membaca file Excel', 'Pastikan memakai template yang sesuai.', 'error'); }
                 finally { input.value = ''; }
             };
