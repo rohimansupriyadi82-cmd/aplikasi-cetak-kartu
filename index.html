@@ -1814,6 +1814,8 @@
 .ref-card .ref-data b{overflow:visible}
 .id-card.ref-card .ref-data{height:auto!important;display:block}
 .id-card.ref-card .ref-data>div{margin-bottom:.35mm}
+#kd-print-root,#kd-print-root *,.kd-scale,.kd-scale *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.id-card.ref-card .ref-data span,.id-card.ref-card .ref-data b,.id-card.ref-card .ref-data strong{font-weight:400}
 /* Area cetak */
 #kd-print-root{position:absolute;left:-99999px;top:0;width:200mm;display:block}
 @page kdsheet{size:A4 portrait;margin:6mm}
@@ -8451,19 +8453,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function fitCards(root) {
-        [].slice.call(root.querySelectorAll('.id-card.ref-card')).forEach(function (card) {
+        /* Ukuran huruf SERAGAM: semua baris (label & isi) di semua kartu memakai satu ukuran yang sama.
+           Teks panjang (mis. nama) dibuat 2 baris dulu; huruf baru dikecilkan bila benar-benar tidak muat,
+           lalu ukuran terkecil itu dipakai untuk SEMUA kartu agar hasil cetak rapi. */
+        var cards = [].slice.call(root.querySelectorAll('.id-card.ref-card')), all = [], gMin = Infinity, gBase = 0;
+        cards.forEach(function (card) {
             var data = card.querySelector('.ref-data'); if (!data) return;
             var els = [].slice.call(data.querySelectorAll('span, strong'));
             els.forEach(function (el) {
-                el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.lineHeight = ''; el.style.textOverflow = '';
+                el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.lineHeight = ''; el.style.textOverflow = ''; el.style.overflowWrap = '';
                 var size = parseFloat(getComputedStyle(el).fontSize) || 10, base = size, g = 0; el.setAttribute('data-base', base);
                 function tight() { var rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect().width * 1.04 > el.getBoundingClientRect().width; }
-                while (tight() && size > base * 0.72 && g < 60) { size -= 0.2; el.style.fontSize = size + 'px'; g++; }
-                if (tight() && el.tagName === 'STRONG') {
-                    el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'anywhere'; el.style.lineHeight = '1.12'; el.style.textOverflow = 'clip';
-                    size = base; el.style.fontSize = size + 'px'; g = 0;
-                    while (el.scrollHeight > size * 1.12 * 2.3 && size > base * 0.7 && g < 60) { size -= 0.2; el.style.fontSize = size + 'px'; g++; }
+                if (el.tagName === 'STRONG') {
+                    if (tight()) {
+                        el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'anywhere'; el.style.lineHeight = '1.12'; el.style.textOverflow = 'clip';
+                        while (el.scrollHeight > size * 1.12 * 2.3 && size > base * 0.7 && g < 60) { size -= 0.2; el.style.fontSize = size + 'px'; g++; }
+                    }
+                } else {
+                    while (tight() && size > base * 0.72 && g < 60) { size -= 0.2; el.style.fontSize = size + 'px'; g++; }
                 }
+                if (size < gMin) gMin = size;
+                if (size > gBase) gBase = size;
+                all.push(el);
             });
             /* jaga agar blok data tidak menyentuh pita warna di bawah kartu */
             var g2 = 0, rows = [].slice.call(data.children);
@@ -8474,10 +8485,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 return bottom > limit;
             }
             while (lowest() && g2 < 20) {
-                els.forEach(function (el) { el.style.fontSize = Math.max(parseFloat(getComputedStyle(el).fontSize) * 0.96, parseFloat(el.getAttribute('data-base')) * 0.68) + 'px'; });
+                els.forEach(function (el) { var s = Math.max(parseFloat(getComputedStyle(el).fontSize) * 0.96, parseFloat(el.getAttribute('data-base')) * 0.68); el.style.fontSize = s + 'px'; if (s < gMin) gMin = s; });
                 g2++;
             }
         });
+        /* terapkan ukuran yang sama ke semua teks di semua kartu */
+        if (all.length && isFinite(gMin)) all.forEach(function (el) { el.style.fontSize = gMin + 'px'; });
     }
     /* ---------- cetak ---------- */
     function waitImgs(root) {
