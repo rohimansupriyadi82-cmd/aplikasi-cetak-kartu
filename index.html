@@ -8266,7 +8266,50 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return String(n || '').trim();
     }
     function printedBy() { var n = schoolName(); return n ? '<span class="kd-printed">Dicetak oleh : ' + esc(n) + '</span>' : ''; }
-    function card(cls, bg, acc, inner) { return '<div class="id-card ref-card ' + cls + ' ' + bg + '" style="--id-accent:' + acc + '"><div class="ref-mask"></div>' + inner + '<div class="id-color-band">' + printedBy() + '</div></div>'; }
+    /* Warna bagian atas kartu mengikuti pilihan "Warna Kartu" */
+    var TINT = {};
+    function tint(cls, acc) {
+        var key = Object.keys(BG).filter(function (k) { return cls === 'kd-bg-' + k.replace(/_/g, '-'); })[0];
+        if (!key || !/^#[0-9a-f]{6}$/i.test(acc) || acc.toLowerCase() === COLORS.blue) return '';
+        var name = 'kd-c-' + acc.slice(1).toLowerCase(), id = cls + '.' + name;
+        if (!TINT[id]) TINT[id] = new Promise(function (done) {
+            var img = new Image();
+            img.onerror = function () { delete TINT[id]; done(); };
+            img.onload = function () {
+                try {
+                    var cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+                    var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+                    var im = cx.getImageData(0, 0, cv.width, cv.height), d = im.data, T = hsv(parseInt(acc.substr(1, 2), 16), parseInt(acc.substr(3, 2), 16), parseInt(acc.substr(5, 2), 16));
+                    var sf = Math.min(T[1] / .89, 1.1), vf = T[2] / .788 - 1;
+                    for (var i = 0; i < d.length; i += 4) {
+                        var c = hsv(d[i], d[i + 1], d[i + 2]), h = c[0];
+                        var w = Math.max(0, Math.min(1, (h - 170) / 15, (260 - h) / 15));
+                        if (!w) continue;
+                        var H = (T[0] + (h - 202) * .2 + 360) % 360, S = Math.min(1, c[1] * sf), V = Math.max(0, Math.min(1, c[2] * (1 + vf * c[1])));
+                        for (var n = 0; n < 3; n++) {
+                            var q = ((n === 0 ? 5 : n === 1 ? 3 : 1) + H / 60) % 6;
+                            var out = 255 * (V - V * S * Math.max(0, Math.min(q, 4 - q, 1)));
+                            d[i + n] = d[i + n] * (1 - w) + out * w;
+                        }
+                    }
+                    cx.putImageData(im, 0, 0);
+                    cv.toBlob(function (b) {
+                        var st = document.createElement('style');
+                        st.textContent = '.id-card.ref-card.' + cls + '.' + name + '{background-image:url("' + URL.createObjectURL(b) + '")}';
+                        document.head.appendChild(st); done();
+                    });
+                } catch (e) { done(); }
+            };
+            img.src = KD_IMG_BASE + BG[key];
+        });
+        return name;
+    }
+    function hsv(r, g, b) {
+        var max = Math.max(r, g, b), c = max - Math.min(r, g, b), h = 0;
+        if (c) h = max === r ? ((g - b) / c + 6) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+        return [h * 60, max ? c / max : 0, max / 255];
+    }
+    function card(cls, bg, acc, inner) { return '<div class="id-card ref-card ' + cls + ' ' + bg + ' ' + tint(bg, acc) + '" style="--id-accent:' + acc + '"><div class="ref-mask"></div>' + inner + '<div class="id-color-band">' + printedBy() + '</div></div>'; }
     function front(t, s, r) {
         var acc = accent(s), nama = r.nama || '', date = fmtDate(r.tanggal);
         if (t === 'nisn') {
@@ -8524,7 +8567,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         root.innerHTML = html;
         fitCards(root);
         document.body.classList.add('kd-printing');
-        Promise.all([waitImgs(root), preloadBg()]).then(function () { setTimeout(function () { window.print(); }, 80); });
+        Promise.all([waitImgs(root), preloadBg()].concat(Object.keys(TINT).map(function (k) { return TINT[k]; }))).then(function () { setTimeout(function () { window.print(); }, 80); });
     }
     window.addEventListener('afterprint', cleanupPrint);
 
