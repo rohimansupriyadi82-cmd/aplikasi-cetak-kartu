@@ -1817,21 +1817,21 @@
 #kd-print-root,#kd-print-root *,.kd-scale,.kd-scale *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 .id-card.ref-card .ref-data span,.id-card.ref-card .ref-data b,.id-card.ref-card .ref-data strong{font-weight:400}
 /* huruf cetak kartu NISN / NUPTK / NRG: lebih besar, tebal pada isi, kolom label dirapatkan */
-.id-card.ref-nisn .ref-data{left:29.5%;width:69%;top:49%;font-size:9pt}
-.id-card.ref-nisn .ref-data>div{grid-template-columns:9em .7em 1fr;font-size:9pt;line-height:1.12}
-.id-card.ref-nuptk .ref-data{left:30.5%;width:67%;top:43%;font-size:9.4pt}
-.id-card.ref-nuptk .ref-data>div{grid-template-columns:7.2em .6em 1fr;font-size:9.4pt;line-height:1.2}
+.id-card.ref-nisn .ref-data{left:29.5%;width:69.5%;top:48%;font-size:10pt}
+.id-card.ref-nisn .ref-data>div{grid-template-columns:6.5em .55em 1fr;font-size:10pt;line-height:1.1}
+.id-card.ref-nuptk .ref-data{left:30%;width:69.3%;top:43%;font-size:10pt}
+.id-card.ref-nuptk .ref-data>div{grid-template-columns:6.7em .55em 1fr;font-size:10pt;line-height:1.2}
 .id-card.ref-nuptk .ref-data>div:nth-child(n+4){width:80%}
-.id-card.ref-nrg .ref-data{left:25.5%;width:72.5%;top:32.8%;font-size:8.8pt}
-.id-card.ref-nrg .ref-data>div{grid-template-columns:8.6em .7em 1fr;font-size:8.8pt;line-height:1.12}
+.id-card.ref-nrg .ref-data{left:25.5%;width:72.5%;top:29.5%;font-size:10pt}
+.id-card.ref-nrg .ref-data>div{grid-template-columns:7.9em .5em 1fr;font-size:10pt;line-height:1.06}
 .id-card.ref-nrg .ref-data>div:nth-child(5){width:100%}
-.ref-nrg-number span{font-size:8.8pt}.ref-nrg-number strong{font-size:14.5pt}
+.ref-nrg-number span{font-size:10pt}.ref-nrg-number strong{font-size:15pt}
 .id-card.ref-card .ref-data{color:#000}
 .id-card.ref-card .ref-data>div{margin-bottom:.2mm}
 .id-card.ref-card .ref-data span{font-weight:400}
 .id-card.ref-card .ref-data b,.id-card.ref-card .ref-data strong{font-weight:700}
-.id-card.ref-card.ref-nuptk .ref-mask{width:69.5%}
-.id-card.ref-card.ref-nrg .ref-mask{width:75%}
+.id-card.ref-card.ref-nuptk .ref-mask{width:70.3%}
+.id-card.ref-card.ref-nrg .ref-mask{width:75%;top:29%;height:51%}
 /* Area cetak */
 #kd-print-root{position:absolute;left:-99999px;top:0;width:200mm;display:block}
 @page kdsheet{size:A4 portrait;margin:6mm}
@@ -8332,7 +8332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var photo = s.mode === 'photo';
             return card('ref-nisn', photo ? 'kd-bg-nisn-photo' : 'kd-bg-nisn-qr', acc,
                 (photo ? photoBox(r.photo) : qrImg('nisn', r)) +
-                dataBlock([['NISN', r.nisn], ['Nama', nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', date], ['Jenis Kelamin', r.gender], ['Nama Ibu Kandung', r.ibu]]));
+                dataBlock([['NISN', r.nisn], ['Nama', nama], ['Tempat Lahir', r.tempat], ['Tanggal Lahir', date], ['Jenis Kelamin', r.gender], ['Nama Ibu', r.ibu]]));
         }
         if (t === 'nuptk') {
             return card('ref-nuptk', 'kd-bg-nuptk-front', acc,
@@ -8523,6 +8523,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 var cr = card.getBoundingClientRect(), sc = cr.height / (card.offsetHeight || 1);
                 var limit = card.classList.contains('ref-nrg') ? cr.top + cr.height * 0.755 : cr.bottom - 3.2 * 3.7795 * sc;
                 if (rows[rows.length - 1].getBoundingClientRect().bottom > limit) return false;
+                var qr = card.querySelector('.ref-qr'), q = qr && qr.getBoundingClientRect();
+                if (q && [].some.call(data.querySelectorAll('strong'), function (el) {
+                    var rg = document.createRange(); rg.selectNodeContents(el);
+                    return [].some.call(rg.getClientRects(), function (x) { return x.right > q.left && x.left < q.right && x.bottom > q.top + 1 && x.top < q.bottom; });
+                })) return false;
                 return els.every(function (el) {
                     if (el.tagName !== 'STRONG' && el.tagName !== 'SPAN') return true;
                     if (el.scrollWidth > el.clientWidth + 1) return false;
