@@ -1718,7 +1718,7 @@
 .ref-nrg .ref-photo{z-index:3}
 .ref-nrg .ref-data,.ref-nrg .ref-qr,.ref-nrg-number{z-index:4}
 
-.id-card.ref-card{width:85.6mm;height:54mm;border:0!important;border-radius:1.2mm!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;color:#171717!important}
+.id-card.ref-card{width:85mm;height:54mm;border:0!important;border-radius:1.2mm!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;color:#171717!important}
 .id-card.ref-card:before,.id-card.ref-card .id-emblem,.id-card.ref-card .id-head{display:none!important}
 .id-card.ref-card .id-color-band{height:2.8mm;background:var(--id-accent)!important;opacity:.98;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .id-card.ref-card .kd-printed{font:600 4.6pt/1 Arial,sans-serif;color:#fff;letter-spacing:.2px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1752,7 +1752,7 @@
 /* Kartu Identitas NISN/NUPTK/NRG */
 .id-preview-stage{background:linear-gradient(145deg,#17243d,#334d70);border-radius:18px;padding:24px;min-height:520px;overflow:auto;color:#fff}
 .id-card-sheet{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;align-items:flex-start}
-.id-card{width:85.6mm;height:54mm;position:relative;overflow:hidden;box-sizing:border-box;border:1px solid #9bb6c9;border-radius:2.2mm;background:linear-gradient(160deg,#ffffff 0%,color-mix(in srgb,var(--id-accent,#1686c9) 14%,white) 38%,#fff 100%);color:#252d36;font-family:Arial,sans-serif;box-shadow:0 5px 14px rgba(0,0,0,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.id-card{width:85mm;height:54mm;position:relative;overflow:hidden;box-sizing:border-box;border:1px solid #9bb6c9;border-radius:2.2mm;background:linear-gradient(160deg,#ffffff 0%,color-mix(in srgb,var(--id-accent,#1686c9) 14%,white) 38%,#fff 100%);color:#252d36;font-family:Arial,sans-serif;box-shadow:0 5px 14px rgba(0,0,0,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .id-card:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 8% 12%,rgba(48,154,220,.18),transparent 35%),linear-gradient(135deg,transparent 45%,rgba(20,99,155,.07));pointer-events:none}
 .id-card .id-color-band{position:absolute;bottom:0;left:0;right:0;height:3.2mm;background:var(--id-accent,#1477b8)}
 .id-card .id-emblem{position:absolute;right:3mm;top:2mm;width:12mm;height:12mm;border-radius:50%;background:var(--id-accent,#1477b8);opacity:.15;border:1.5mm solid var(--id-accent,#1477b8)}
@@ -1776,7 +1776,7 @@
 .id-preview-stage{background:linear-gradient(145deg,#17243d,#334d70);border-radius:18px;padding:24px;min-height:360px;overflow:auto;color:#fff}
 .kd-prev-wrap{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;align-items:flex-start}
 .kd-prev-lbl{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7);text-align:center;margin-bottom:6px}
-.kd-scale{width:calc(85.6mm * var(--z,1));height:calc(54mm * var(--z,1));box-shadow:0 10px 26px -10px rgba(0,0,0,.6);border-radius:1.2mm;overflow:hidden}
+.kd-scale{width:calc(85mm * var(--z,1));height:calc(54mm * var(--z,1));box-shadow:0 10px 26px -10px rgba(0,0,0,.6);border-radius:1.2mm;overflow:hidden}
 .kd-scale>.id-card{transform:scale(var(--z,1));transform-origin:0 0}
 .kd-table-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .kd-table-wrap thead th{position:sticky;top:0;z-index:2}
@@ -1802,7 +1802,7 @@
 .id-card.ref-nrg .ref-photo{left:6.5%;top:33.4%;width:17.3%;height:40.2%}
 /* huruf kartu identitas lebih besar & jelas (otomatis menyusut bila terlalu panjang) */
 .id-card.ref-nisn .ref-data{width:67%;top:49.6%;font-size:8pt}
-.id-card.ref-nisn .ref-data>div{grid-template-columns:24mm 2mm 1fr;font-size:8pt;line-height:1.2}
+.id-card.ref-nisn .ref-data>div{grid-template-columns:26mm 2mm 1fr;font-size:8pt;line-height:1.2}
 .id-card.ref-nuptk .ref-data{width:58%;top:46%}
 .id-card.ref-nuptk .ref-data>div{grid-template-columns:22mm 2mm 1fr;font-size:8.2pt;line-height:1.3}
 .id-card.ref-nuptk .ref-data>div:nth-child(n+4){width:87%}
@@ -1823,7 +1823,7 @@
   body.kd-printing{background:#fff!important;margin:0!important;padding:0!important;overflow:visible!important}
   body.kd-printing>*:not(#kd-print-root){display:none!important}
   body.kd-printing #kd-print-root{display:block!important;position:static!important;left:auto!important;width:auto!important}
-  #kd-print-root .kd-sheet{page:kdsheet;display:grid;grid-template-columns:repeat(2,85.6mm);justify-content:center;column-gap:.6mm;row-gap:1.5mm;break-after:page;page-break-after:always}
+  #kd-print-root .kd-sheet{page:kdsheet;display:grid;grid-template-columns:repeat(2,85mm);justify-content:center;column-gap:.6mm;row-gap:1.5mm;break-after:page;page-break-after:always}
   #kd-print-root .kd-sheet:last-child{break-after:auto;page-break-after:auto}
   #kd-print-root .id-card.ref-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #kd-print-root .id-card.ref-card::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border:.1mm solid #b5bcc7;border-radius:1.2mm;pointer-events:none;z-index:20}
